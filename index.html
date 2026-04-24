@@ -1,0 +1,1809 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Lens Shop — Back Office</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;600;700&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<style>
+:root {
+  --pink: #f4a7b9;
+  --pink-light: #fce4ec;
+  --pink-deep: #e91e8c;
+  --pink-soft: #f8d7e3;
+  --cream: #faf7f4;
+  --cream-dark: #f0ebe4;
+  --white: #ffffff;
+  --gray-100: #f5f5f5;
+  --gray-200: #eeeeee;
+  --gray-400: #bdbdbd;
+  --gray-600: #757575;
+  --gray-800: #424242;
+  --black: #1a1a1a;
+  --shadow-sm: 0 1px 3px rgba(0,0,0,0.08);
+  --shadow-md: 0 4px 16px rgba(0,0,0,0.10);
+  --shadow-lg: 0 8px 32px rgba(0,0,0,0.12);
+  --radius: 16px;
+  --radius-sm: 8px;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+body {
+  font-family: 'DM Sans', sans-serif;
+  background: var(--cream);
+  color: var(--black);
+  min-height: 100vh;
+  display: flex;
+}
+
+/* ===== SIDEBAR ===== */
+.sidebar {
+  width: 240px;
+  background: var(--white);
+  border-right: 1px solid var(--gray-200);
+  display: flex;
+  flex-direction: column;
+  position: fixed;
+  height: 100vh;
+  z-index: 100;
+  box-shadow: var(--shadow-md);
+}
+
+.sidebar-logo {
+  padding: 28px 24px 20px;
+  border-bottom: 1px solid var(--pink-soft);
+}
+
+.sidebar-logo h1 {
+  font-family: 'Playfair Display', serif;
+  font-size: 20px;
+  color: var(--black);
+  letter-spacing: 0.5px;
+}
+
+.sidebar-logo span {
+  font-size: 11px;
+  color: var(--gray-600);
+  font-weight: 400;
+  display: block;
+  margin-top: 2px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.sidebar-logo .logo-dot {
+  display: inline-block;
+  width: 8px; height: 8px;
+  background: var(--pink);
+  border-radius: 50%;
+  margin-right: 6px;
+}
+
+nav { padding: 16px 12px; flex: 1; }
+
+.nav-section-title {
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--gray-400);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 12px 12px 6px;
+}
+
+.nav-item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 11px 14px;
+  border-radius: var(--radius-sm);
+  cursor: pointer;
+  color: var(--gray-600);
+  font-size: 14px;
+  font-weight: 500;
+  transition: all 0.18s ease;
+  margin-bottom: 2px;
+  user-select: none;
+}
+
+.nav-item:hover { background: var(--pink-soft); color: var(--black); }
+.nav-item.active { background: var(--pink); color: var(--white); font-weight: 600; }
+.nav-item .nav-icon { font-size: 16px; width: 20px; text-align: center; }
+
+.sidebar-footer {
+  padding: 16px 24px;
+  border-top: 1px solid var(--gray-200);
+  font-size: 12px;
+  color: var(--gray-400);
+}
+
+/* ===== MAIN ===== */
+.main {
+  margin-left: 240px;
+  flex: 1;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.topbar {
+  background: var(--white);
+  border-bottom: 1px solid var(--gray-200);
+  padding: 18px 32px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: sticky;
+  top: 0;
+  z-index: 50;
+}
+
+.topbar-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--black);
+}
+
+.topbar-right { display: flex; align-items: center; gap: 12px; }
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 9px 18px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  transition: all 0.18s ease;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.btn-primary { background: var(--pink); color: white; }
+.btn-primary:hover { background: #e8929f; transform: translateY(-1px); box-shadow: 0 4px 12px rgba(244,167,185,0.4); }
+.btn-secondary { background: var(--cream-dark); color: var(--gray-800); }
+.btn-secondary:hover { background: var(--gray-200); }
+.btn-danger { background: #ffebee; color: #c62828; }
+.btn-danger:hover { background: #ffcdd2; }
+.btn-sm { padding: 6px 12px; font-size: 12px; }
+
+.content { padding: 28px 32px; flex: 1; }
+
+/* ===== PAGE SECTIONS ===== */
+.page { display: none; }
+.page.active { display: block; }
+
+/* ===== CARDS ===== */
+.card {
+  background: var(--white);
+  border-radius: var(--radius);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--gray-200);
+  overflow: hidden;
+}
+
+.card-header {
+  padding: 18px 24px;
+  border-bottom: 1px solid var(--gray-200);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.card-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 16px;
+  font-weight: 600;
+}
+
+.card-body { padding: 24px; }
+
+/* ===== STAT CARDS ===== */
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 20px 22px;
+  border: 1px solid var(--gray-200);
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease;
+}
+
+.stat-card:hover { transform: translateY(-2px); box-shadow: var(--shadow-md); }
+
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; right: 0;
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  opacity: 0.12;
+  transform: translate(20px, -20px);
+}
+
+.stat-card.pink::before { background: var(--pink-deep); }
+.stat-card.green::before { background: #4caf50; }
+.stat-card.blue::before { background: #2196f3; }
+.stat-card.orange::before { background: #ff9800; }
+
+.stat-label { font-size: 12px; color: var(--gray-600); font-weight: 500; text-transform: uppercase; letter-spacing: 0.8px; }
+.stat-value { font-size: 26px; font-weight: 700; margin: 6px 0 4px; color: var(--black); }
+.stat-sub { font-size: 12px; color: var(--gray-600); }
+.stat-icon { font-size: 22px; margin-bottom: 10px; }
+
+/* ===== TABLE ===== */
+.table-wrap { overflow-x: auto; }
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+thead th {
+  background: var(--cream);
+  padding: 12px 14px;
+  text-align: left;
+  font-weight: 600;
+  font-size: 12px;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  border-bottom: 1px solid var(--gray-200);
+  white-space: nowrap;
+}
+
+tbody td {
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--gray-100);
+  color: var(--gray-800);
+  vertical-align: middle;
+}
+
+tbody tr:hover { background: var(--cream); }
+tbody tr:last-child td { border-bottom: none; }
+
+.badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 50px;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.badge-pink { background: var(--pink-soft); color: #c2185b; }
+.badge-gray { background: var(--gray-100); color: var(--gray-600); }
+.badge-green { background: #e8f5e9; color: #2e7d32; }
+
+/* ===== FORM ===== */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 6px; }
+.form-group.full { grid-column: 1 / -1; }
+
+label {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--gray-600);
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+input, select {
+  padding: 11px 14px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  color: var(--black);
+  background: var(--white);
+  outline: none;
+  transition: border-color 0.18s;
+}
+
+input:focus, select:focus { border-color: var(--pink); box-shadow: 0 0 0 3px rgba(244,167,185,0.2); }
+input[readonly] { background: var(--cream); color: var(--gray-600); }
+
+.form-actions {
+  margin-top: 20px;
+  display: flex;
+  gap: 10px;
+  justify-content: flex-end;
+}
+
+/* ===== SEARCH ===== */
+.search-bar {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 16px;
+  align-items: center;
+}
+
+.search-input {
+  flex: 1;
+  padding: 10px 16px;
+  border: 1.5px solid var(--gray-200);
+  border-radius: 50px;
+  font-size: 14px;
+  font-family: 'DM Sans', sans-serif;
+  outline: none;
+}
+
+.search-input:focus { border-color: var(--pink); }
+
+/* ===== LOADING ===== */
+.loading-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(255,255,255,0.85);
+  z-index: 999;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.loading-overlay.show { display: flex; }
+
+.spinner {
+  width: 40px; height: 40px;
+  border: 3px solid var(--pink-soft);
+  border-top-color: var(--pink);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ===== TOAST ===== */
+.toast {
+  position: fixed;
+  bottom: 28px;
+  right: 28px;
+  background: var(--black);
+  color: white;
+  padding: 13px 20px;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  font-weight: 500;
+  z-index: 1000;
+  transform: translateY(80px);
+  opacity: 0;
+  transition: all 0.3s ease;
+  max-width: 320px;
+}
+
+.toast.show { transform: translateY(0); opacity: 1; }
+.toast.success { background: #2e7d32; }
+.toast.error { background: #c62828; }
+
+/* ===== MODAL ===== */
+.modal-overlay {
+  display: none;
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.4);
+  z-index: 200;
+  align-items: center;
+  justify-content: center;
+  backdrop-filter: blur(2px);
+}
+
+.modal-overlay.show { display: flex; }
+
+.modal {
+  background: var(--white);
+  border-radius: var(--radius);
+  padding: 28px;
+  width: 90%;
+  max-width: 560px;
+  box-shadow: var(--shadow-lg);
+  max-height: 90vh;
+  overflow-y: auto;
+}
+
+.modal-title {
+  font-family: 'Playfair Display', serif;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 20px;
+  color: var(--black);
+}
+
+/* ===== DASHBOARD ===== */
+.charts-grid {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.slicer-bar {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.slicer-bar label { text-transform: none; font-size: 13px; }
+.slicer-bar select { padding: 8px 12px; font-size: 13px; border-radius: 50px; }
+
+/* ===== STOCK ALERT ===== */
+.stock-low { background: #fff3e0 !important; }
+.stock-zero { background: #ffebee !important; }
+.stock-value-low { color: #e65100; font-weight: 700; }
+.stock-value-zero { color: #c62828; font-weight: 700; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 1200px) {
+  .stats-grid { grid-template-columns: repeat(2, 1fr); }
+  .charts-grid { grid-template-columns: 1fr; }
+}
+
+@media (max-width: 768px) {
+  .sidebar { width: 0; overflow: hidden; }
+  .main { margin-left: 0; }
+  .form-grid { grid-template-columns: 1fr; }
+  .content { padding: 16px; }
+}
+
+/* ===== TABS ===== */
+.tab-bar {
+  display: flex;
+  gap: 4px;
+  background: var(--cream-dark);
+  padding: 4px;
+  border-radius: 50px;
+  margin-bottom: 20px;
+  width: fit-content;
+}
+
+.tab-btn {
+  padding: 8px 18px;
+  border-radius: 50px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  border: none;
+  background: transparent;
+  color: var(--gray-600);
+  transition: all 0.18s;
+  font-family: 'DM Sans', sans-serif;
+}
+
+.tab-btn.active { background: var(--white); color: var(--black); box-shadow: var(--shadow-sm); }
+
+.tab-content { display: none; }
+.tab-content.active { display: block; }
+
+/* empty state */
+.empty-state {
+  text-align: center;
+  padding: 48px 24px;
+  color: var(--gray-400);
+}
+.empty-state-icon { font-size: 40px; margin-bottom: 12px; }
+.empty-state p { font-size: 14px; }
+
+/* ===== COMPUTED FIELD HIGHLIGHT ===== */
+.auto-field {
+  background: var(--pink-soft) !important;
+  border-color: var(--pink) !important;
+  color: #c2185b !important;
+  font-weight: 600;
+}
+</style>
+</head>
+<body>
+
+<!-- Loading -->
+<div class="loading-overlay" id="loadingOverlay">
+  <div class="spinner"></div>
+  <p style="color: var(--gray-600); font-size:14px;">กำลังโหลด...</p>
+</div>
+
+<!-- Toast -->
+<div class="toast" id="toast"></div>
+
+<!-- Sidebar -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1><span class="logo-dot"></span>LensShop</h1>
+    <span>Back Office System</span>
+  </div>
+  <nav>
+    <div class="nav-section-title">เมนูหลัก</div>
+    <div class="nav-item active" onclick="navigate('dashboard')">
+      <span class="nav-icon">📊</span> Dashboard
+    </div>
+    <div class="nav-item" onclick="navigate('products')">
+      <span class="nav-icon">🏷️</span> สินค้า
+    </div>
+    <div class="nav-item" onclick="navigate('stock')">
+      <span class="nav-icon">📦</span> สต็อกปัจจุบัน
+    </div>
+    <div class="nav-section-title">บันทึกข้อมูล</div>
+    <div class="nav-item" onclick="navigate('stockin')">
+      <span class="nav-icon">⬇️</span> รับสินค้าเข้า
+    </div>
+    <div class="nav-item" onclick="navigate('sales')">
+      <span class="nav-icon">🛒</span> บันทึกการขาย
+    </div>
+    <div class="nav-item" onclick="navigate('returns')">
+      <span class="nav-icon">↩️</span> คืนสินค้า
+    </div>
+  </nav>
+  <div class="sidebar-footer">v1.0 · Lens Shop System</div>
+</aside>
+
+<!-- Main -->
+<div class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="pageTitle">Dashboard</div>
+    <div class="topbar-right">
+      <button class="btn btn-secondary" onclick="refreshAll()">🔄 รีเฟรช</button>
+      <div style="font-size:13px;color:var(--gray-600)" id="lastUpdated">—</div>
+    </div>
+  </div>
+
+  <div class="content">
+
+    <!-- ===== DASHBOARD ===== -->
+    <div class="page active" id="page-dashboard">
+      <div class="slicer-bar">
+        <label>📅 ปี</label>
+        <select id="filterYear" onchange="renderDashboard()">
+          <option value="all">ทั้งหมด</option>
+        </select>
+        <label>เดือน</label>
+        <select id="filterMonth" onchange="renderDashboard()">
+          <option value="all">ทั้งหมด</option>
+          <option value="1">มกราคม</option><option value="2">กุมภาพันธ์</option>
+          <option value="3">มีนาคม</option><option value="4">เมษายน</option>
+          <option value="5">พฤษภาคม</option><option value="6">มิถุนายน</option>
+          <option value="7">กรกฎาคม</option><option value="8">สิงหาคม</option>
+          <option value="9">กันยายน</option><option value="10">ตุลาคม</option>
+          <option value="11">พฤศจิกายน</option><option value="12">ธันวาคม</option>
+        </select>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card pink">
+          <div class="stat-icon">💰</div>
+          <div class="stat-label">กำไรขั้นต้น</div>
+          <div class="stat-value" id="dash-profit">฿0</div>
+          <div class="stat-sub" id="dash-profit-sub">—</div>
+        </div>
+        <div class="stat-card green">
+          <div class="stat-icon">📈</div>
+          <div class="stat-label">รายรับ</div>
+          <div class="stat-value" id="dash-revenue">฿0</div>
+          <div class="stat-sub" id="dash-revenue-sub">—</div>
+        </div>
+        <div class="stat-card blue">
+          <div class="stat-icon">🏭</div>
+          <div class="stat-label">ต้นทุน</div>
+          <div class="stat-value" id="dash-cost">฿0</div>
+          <div class="stat-sub" id="dash-cost-sub">—</div>
+        </div>
+        <div class="stat-card orange">
+          <div class="stat-icon">📦</div>
+          <div class="stat-label">จำนวนออเดอร์</div>
+          <div class="stat-value" id="dash-orders">0</div>
+          <div class="stat-sub" id="dash-orders-sub">—</div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">📈 กำไรรายเดือน</div>
+          </div>
+          <div class="card-body">
+            <canvas id="chartProfit" height="200"></canvas>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header">
+            <div class="card-title">🏆 Top 5 สินค้าขายดี</div>
+          </div>
+          <div class="card-body">
+            <canvas id="chartTop5" height="200"></canvas>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:16px;">
+        <div class="card">
+          <div class="card-header"><div class="card-title">⚠️ สต็อกใกล้หมด (≤3)</div></div>
+          <div class="card-body" id="dash-low-stock">
+            <div class="empty-state"><div class="empty-state-icon">✅</div><p>สต็อกปกติทุกชิ้น</p></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">↩️ การคืนสินค้า</div></div>
+          <div class="card-body">
+            <div style="display:flex;flex-direction:column;gap:12px;">
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;color:var(--gray-600)">จำนวนครั้งที่คืน</span>
+                <span style="font-weight:700;font-size:18px;" id="dash-return-count">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;color:var(--gray-600)">กำไรที่หายไป</span>
+                <span style="font-weight:700;font-size:18px;color:#c62828" id="dash-return-profit">฿0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;align-items:center;">
+                <span style="font-size:13px;color:var(--gray-600)">อัตรากำไรสุทธิ</span>
+                <span style="font-weight:700;font-size:18px;color:#2e7d32" id="dash-margin">0%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== PRODUCTS ===== -->
+    <div class="page" id="page-products">
+      <div class="search-bar">
+        <input class="search-input" type="text" placeholder="🔍 ค้นหาสินค้า..." id="searchProduct" oninput="filterProducts()">
+        <select id="filterBrand" onchange="filterProducts()" style="border-radius:50px;padding:10px 14px;">
+          <option value="">แบรนด์ทั้งหมด</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">🏷️ รายการสินค้าทั้งหมด</div>
+          <span id="productCount" style="font-size:13px;color:var(--gray-600)"></span>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>รหัสสินค้า</th><th>แบรนด์</th><th>รุ่น</th>
+                <th>สี</th><th>ประเภท</th><th>ค่าสายตา</th><th>ต้นทุน</th>
+              </tr>
+            </thead>
+            <tbody id="productTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STOCK ===== -->
+    <div class="page" id="page-stock">
+      <div class="search-bar">
+        <input class="search-input" type="text" placeholder="🔍 ค้นหา..." id="searchStock" oninput="filterStock()">
+        <select id="filterStockBrand" onchange="filterStock()" style="border-radius:50px;padding:10px 14px;">
+          <option value="">แบรนด์ทั้งหมด</option>
+        </select>
+      </div>
+      <div class="card">
+        <div class="card-header">
+          <div class="card-title">📦 สต็อกคงเหลือปัจจุบัน</div>
+          <div style="display:flex;gap:10px;font-size:12px;">
+            <span style="padding:3px 10px;background:#ffebee;color:#c62828;border-radius:50px;">🔴 หมด</span>
+            <span style="padding:3px 10px;background:#fff3e0;color:#e65100;border-radius:50px;">🟠 ≤3</span>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>#</th><th>รหัสสินค้า</th><th>แบรนด์</th><th>รุ่น</th>
+                <th>สี</th><th>ประเภท</th><th>ค่าสายตา</th><th>คงเหลือ</th>
+              </tr>
+            </thead>
+            <tbody id="stockTable"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== STOCK IN ===== -->
+    <div class="page" id="page-stockin">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('stockin','form')">➕ บันทึกรับสินค้า</button>
+        <button class="tab-btn" onclick="switchTab('stockin','history')">📋 ประวัติ</button>
+      </div>
+
+      <div class="tab-content active" id="stockin-form">
+        <div class="card">
+          <div class="card-header"><div class="card-title">⬇️ บันทึกรับสินค้าเข้า</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>วันที่และเวลา *</label>
+                <input type="datetime-local" id="si-date" required>
+              </div>
+              <div class="form-group">
+                <label>แบรนด์ *</label>
+                <select id="si-brand" onchange="updateSiModels()">
+                  <option value="">-- เลือกแบรนด์ --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>รุ่น *</label>
+                <select id="si-model" onchange="updateSiColors()">
+                  <option value="">-- เลือกรุ่น --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>สี *</label>
+                <select id="si-color" onchange="updateSiTypes()">
+                  <option value="">-- เลือกสี --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ประเภท *</label>
+                <select id="si-type" onchange="updateSiPowers()">
+                  <option value="">-- เลือกประเภท --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ค่าสายตา *</label>
+                <select id="si-power" onchange="updateSiCode()">
+                  <option value="">-- เลือกค่าสายตา --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>รหัสสินค้า (อัตโนมัติ)</label>
+                <input type="text" id="si-code" readonly class="auto-field">
+              </div>
+              <div class="form-group">
+                <label>จำนวน *</label>
+                <input type="number" id="si-qty" min="1" placeholder="0">
+              </div>
+            </div>
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="clearForm('si')">ล้างฟอร์ม</button>
+              <button class="btn btn-primary" onclick="submitStockIn()">💾 บันทึกรับสินค้า</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="stockin-history">
+        <div class="search-bar">
+          <input class="search-input" type="text" placeholder="🔍 ค้นหา..." id="searchSI" oninput="filterSI()">
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 ประวัติรับสินค้า</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>วันที่</th><th>รหัสสินค้า</th><th>แบรนด์</th><th>รุ่น</th><th>สี</th><th>ประเภท</th><th>ค่าสายตา</th><th>จำนวน</th><th></th></tr>
+              </thead>
+              <tbody id="stockInTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== SALES ===== -->
+    <div class="page" id="page-sales">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('sales','form')">➕ บันทึกการขาย</button>
+        <button class="tab-btn" onclick="switchTab('sales','history')">📋 ประวัติ</button>
+      </div>
+
+      <div class="tab-content active" id="sales-form">
+        <div class="card">
+          <div class="card-header"><div class="card-title">🛒 บันทึกการขาย</div></div>
+          <div class="card-body">
+            <div class="form-grid">
+              <div class="form-group">
+                <label>วันที่และเวลา *</label>
+                <input type="datetime-local" id="sale-date" required>
+              </div>
+              <div class="form-group">
+                <label>แบรนด์ *</label>
+                <select id="sale-brand" onchange="updateSaleModels()">
+                  <option value="">-- เลือกแบรนด์ --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>รุ่น *</label>
+                <select id="sale-model" onchange="updateSaleColors()">
+                  <option value="">-- เลือกรุ่น --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>สี *</label>
+                <select id="sale-color" onchange="updateSaleTypes()">
+                  <option value="">-- เลือกสี --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ประเภท *</label>
+                <select id="sale-type" onchange="updateSalePowers()">
+                  <option value="">-- เลือกประเภท --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ค่าสายตา *</label>
+                <select id="sale-power" onchange="updateSaleCode()">
+                  <option value="">-- เลือกค่าสายตา --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>รหัสสินค้า (อัตโนมัติ)</label>
+                <input type="text" id="sale-code" readonly class="auto-field">
+              </div>
+              <div class="form-group">
+                <label>ต้นทุน/คู่ (อัตโนมัติ)</label>
+                <input type="text" id="sale-cost" readonly class="auto-field">
+              </div>
+              <div class="form-group">
+                <label>จำนวน *</label>
+                <input type="number" id="sale-qty" min="1" placeholder="0" oninput="calcSale()">
+              </div>
+              <div class="form-group">
+                <label>ราคาขายต่อคู่ *</label>
+                <input type="number" id="sale-price" min="0" placeholder="0" oninput="calcSale()">
+              </div>
+              <div class="form-group">
+                <label>ค่าธรรมเนียม *</label>
+                <input type="number" id="sale-fee" min="0" placeholder="0" oninput="calcSale()">
+              </div>
+            </div>
+
+            <!-- Computed -->
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;padding:16px;background:var(--pink-soft);border-radius:var(--radius-sm);">
+              <div>
+                <div style="font-size:11px;color:var(--gray-600);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">รายรับ</div>
+                <div style="font-size:20px;font-weight:700;color:#c2185b;" id="sale-revenue-preview">฿0</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--gray-600);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">ต้นทุนรวม</div>
+                <div style="font-size:20px;font-weight:700;color:var(--gray-800);" id="sale-cost-preview">฿0</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--gray-600);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">กำไรขั้นต้น</div>
+                <div style="font-size:20px;font-weight:700;color:#2e7d32;" id="sale-profit-preview">฿0</div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="clearForm('sale')">ล้างฟอร์ม</button>
+              <button class="btn btn-primary" onclick="submitSale()">💾 บันทึกการขาย</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="sales-history">
+        <div class="search-bar">
+          <input class="search-input" type="text" placeholder="🔍 ค้นหา..." id="searchSales" oninput="filterSalesTable()">
+        </div>
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 ประวัติการขาย</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>วันที่</th><th>รหัสสินค้า</th><th>แบรนด์</th><th>รุ่น</th><th>สี</th><th>จำนวน</th><th>ราคา/คู่</th><th>รายรับ</th><th>ต้นทุน</th><th>ค่าธรรมเนียม</th><th>กำไร</th><th></th></tr>
+              </thead>
+              <tbody id="salesTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ===== RETURNS ===== -->
+    <div class="page" id="page-returns">
+      <div class="tab-bar">
+        <button class="tab-btn active" onclick="switchTab('returns','form')">➕ บันทึกคืนสินค้า</button>
+        <button class="tab-btn" onclick="switchTab('returns','history')">📋 ประวัติ</button>
+      </div>
+
+      <div class="tab-content active" id="returns-form">
+        <div class="card">
+          <div class="card-header"><div class="card-title">↩️ บันทึกคืนสินค้า</div></div>
+          <div class="card-body">
+            <div style="background:#fff3e0;border:1px solid #ffe0b2;border-radius:var(--radius-sm);padding:12px 16px;margin-bottom:16px;font-size:13px;color:#e65100;">
+              ⚠️ การคืนสินค้าจะบันทึกใน Tab Returns และคำนวณกำไรที่หายไปให้อัตโนมัติ
+            </div>
+            <div class="form-grid">
+              <div class="form-group">
+                <label>วันที่คืน *</label>
+                <input type="datetime-local" id="ret-date" required>
+              </div>
+              <div class="form-group">
+                <label>แบรนด์ *</label>
+                <select id="ret-brand" onchange="updateRetModels()">
+                  <option value="">-- เลือกแบรนด์ --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>รุ่น *</label>
+                <select id="ret-model" onchange="updateRetColors()">
+                  <option value="">-- เลือกรุ่น --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>สี *</label>
+                <select id="ret-color" onchange="updateRetTypes()">
+                  <option value="">-- เลือกสี --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ประเภท *</label>
+                <select id="ret-type" onchange="updateRetPowers()">
+                  <option value="">-- เลือกประเภท --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>ค่าสายตา *</label>
+                <select id="ret-power" onchange="updateRetCode()">
+                  <option value="">-- เลือกค่าสายตา --</option>
+                </select>
+              </div>
+              <div class="form-group">
+                <label>รหัสสินค้า (อัตโนมัติ)</label>
+                <input type="text" id="ret-code" readonly class="auto-field">
+              </div>
+              <div class="form-group">
+                <label>ต้นทุน/คู่ (อัตโนมัติ)</label>
+                <input type="text" id="ret-cost" readonly class="auto-field">
+              </div>
+              <div class="form-group">
+                <label>จำนวนที่คืน *</label>
+                <input type="number" id="ret-qty" min="1" placeholder="0" oninput="calcReturn()">
+              </div>
+              <div class="form-group">
+                <label>ราคาขายต่อคู่ *</label>
+                <input type="number" id="ret-price" min="0" placeholder="0" oninput="calcReturn()">
+              </div>
+              <div class="form-group">
+                <label>ค่าธรรมเนียมที่คืน *</label>
+                <input type="number" id="ret-fee" min="0" placeholder="0" oninput="calcReturn()">
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-top:16px;padding:16px;background:#ffebee;border-radius:var(--radius-sm);">
+              <div>
+                <div style="font-size:11px;color:var(--gray-600);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">รายรับที่คืน</div>
+                <div style="font-size:20px;font-weight:700;color:#c62828;" id="ret-revenue-preview">฿0</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--gray-600);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">ต้นทุนที่คืน</div>
+                <div style="font-size:20px;font-weight:700;color:var(--gray-800);" id="ret-cost-preview">฿0</div>
+              </div>
+              <div>
+                <div style="font-size:11px;color:var(--gray-600);font-weight:600;text-transform:uppercase;letter-spacing:0.6px;">กำไรที่หายไป</div>
+                <div style="font-size:20px;font-weight:700;color:#c62828;" id="ret-profit-preview">฿0</div>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button class="btn btn-secondary" onclick="clearForm('ret')">ล้างฟอร์ม</button>
+              <button class="btn btn-primary" onclick="submitReturn()">💾 บันทึกคืนสินค้า</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="tab-content" id="returns-history">
+        <div class="card">
+          <div class="card-header"><div class="card-title">📋 ประวัติคืนสินค้า</div></div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr><th>#</th><th>วันที่</th><th>รหัสสินค้า</th><th>แบรนด์</th><th>รุ่น</th><th>จำนวน</th><th>รายรับคืน</th><th>ต้นทุนคืน</th><th>กำไรที่หาย</th><th></th></tr>
+              </thead>
+              <tbody id="returnsTable"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- Confirm Modal -->
+<div class="modal-overlay" id="confirmModal">
+  <div class="modal">
+    <div class="modal-title">⚠️ ยืนยันการลบ</div>
+    <p style="font-size:14px;color:var(--gray-600);margin-bottom:20px;">คุณต้องการลบรายการนี้ใช่ไหม? ข้อมูลจะถูกลบออกจาก Google Sheet ด้วย</p>
+    <div style="display:flex;gap:10px;justify-content:flex-end;">
+      <button class="btn btn-secondary" onclick="closeModal()">ยกเลิก</button>
+      <button class="btn btn-danger" id="confirmBtn">ลบ</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ===== CONFIG =====
+// *** วาง Web App URL จาก Apps Script ตรงนี้ ***
+const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxr1Xq8tSvVPOOJQQsyYrJIkrjskxf58U4t4AFA1o418y_D94G8w0TRQyWK5ADtfk2W3A/exec';
+
+// ===== STATE =====
+let state = {
+  products: [],
+  stock: [],
+  stockIn: [],
+  sales: [],
+  returns: [],
+};
+
+let charts = {};
+
+// ===== INIT =====
+document.addEventListener('DOMContentLoaded', async () => {
+  setDefaultDatetime('si-date');
+  setDefaultDatetime('sale-date');
+  setDefaultDatetime('ret-date');
+  try {
+    await Promise.race([
+      loadAll(),
+      new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 10000))
+    ]);
+  } catch(e) {
+    showLoading(false);
+    showToast('ไม่สามารถเชื่อมต่อได้ กรุณาตรวจสอบ Script URL แล้วกดรีเฟรช', 'error');
+  }
+});
+
+function setDefaultDatetime(id) {
+  const now = new Date();
+  const local = new Date(now - now.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+  document.getElementById(id).value = local;
+}
+
+async function loadAll() {
+  showLoading(true);
+  try {
+    const [products, stock, stockIn, sales, returns] = await Promise.all([
+      api('getProducts'),
+      api('getStock'),
+      api('getStockIn'),
+      api('getSales'),
+      api('getReturns'),
+    ]);
+    state.products = Array.isArray(products) ? products : [];
+    state.stock = Array.isArray(stock) ? stock : [];
+    state.stockIn = Array.isArray(stockIn) ? stockIn : [];
+    state.sales = Array.isArray(sales) ? sales : [];
+    state.returns = Array.isArray(returns) ? returns : [];
+
+    populateBrandDropdowns();
+    renderProducts();
+    renderStock();
+    renderStockIn();
+    renderSalesTable();
+    renderReturnsTable();
+    renderDashboard();
+
+    document.getElementById('lastUpdated').textContent = 'อัปเดต: ' + new Date().toLocaleTimeString('th-TH');
+  } catch(e) {
+    showToast('ไม่สามารถเชื่อมต่อ API ได้ กรุณาตรวจสอบ Script URL', 'error');
+    throw e;
+  } finally {
+    showLoading(false);
+  }
+}
+
+async function refreshAll() { await loadAll(); showToast('รีเฟรชข้อมูลสำเร็จ', 'success'); }
+
+// ===== API =====
+async function api(action, payload = null) {
+  if (payload) {
+    const res = await fetch(SCRIPT_URL, {
+      method: 'POST',
+      body: JSON.stringify({ action, payload }),
+      headers: { 'Content-Type': 'text/plain' },
+      redirect: 'follow',
+      credentials: 'include',
+    });
+    return res.json();
+  } else {
+    const res = await fetch(SCRIPT_URL + '?action=' + action, {
+      method: 'GET',
+      redirect: 'follow',
+      credentials: 'include',
+    });
+    return res.json();
+  }
+}
+
+async function apiDelete(action, rowIndex) {
+  const res = await fetch(SCRIPT_URL, {
+    method: 'POST',
+    body: JSON.stringify({ action, rowIndex }),
+    headers: { 'Content-Type': 'text/plain' },
+    redirect: 'follow',
+    credentials: 'include',
+  });
+  return res.json();
+}
+
+// ===== NAVIGATE =====
+const pageTitles = {
+  dashboard: 'Dashboard',
+  products: 'รายการสินค้า',
+  stock: 'สต็อกปัจจุบัน',
+  stockin: 'รับสินค้าเข้า',
+  sales: 'บันทึกการขาย',
+  returns: 'คืนสินค้า',
+};
+
+function navigate(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelectorAll('.nav-item').forEach(n => {
+    if (n.textContent.trim().includes(pageTitles[page].slice(0,4))) n.classList.add('active');
+  });
+  // fix active nav
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById('pageTitle').textContent = pageTitles[page];
+}
+
+function switchTab(page, tab) {
+  const tabs = document.querySelectorAll(`#page-${page} .tab-btn`);
+  const contents = document.querySelectorAll(`#page-${page} .tab-content`);
+  tabs.forEach(t => t.classList.remove('active'));
+  contents.forEach(c => c.classList.remove('active'));
+  event.currentTarget.classList.add('active');
+  document.getElementById(`${page}-${tab}`).classList.add('active');
+}
+
+// ===== POPULATE DROPDOWNS =====
+function populateBrandDropdowns() {
+  const brands = [...new Set(state.products.map(p => p['แบรนด์']))].filter(Boolean).sort();
+  ['si-brand', 'sale-brand', 'ret-brand', 'filterBrand', 'filterStockBrand'].forEach(id => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    const first = el.options[0];
+    el.innerHTML = '';
+    el.appendChild(first);
+    brands.forEach(b => {
+      const o = document.createElement('option');
+      o.value = b; o.textContent = b;
+      el.appendChild(o);
+    });
+  });
+  // also add year options for dashboard
+  populateYears();
+}
+
+function populateYears() {
+  const years = [...new Set(state.sales.map(s => {
+    const d = parseDate(s['วันที่']);
+    return d ? d.getFullYear() : null;
+  }).filter(Boolean))].sort((a,b) => b-a);
+  const sel = document.getElementById('filterYear');
+  const first = sel.options[0];
+  sel.innerHTML = '';
+  sel.appendChild(first);
+  years.forEach(y => {
+    const o = document.createElement('option');
+    o.value = y; o.textContent = y;
+    sel.appendChild(o);
+  });
+}
+
+function getFilteredOptions(field, filters) {
+  return [...new Set(state.products
+    .filter(p => filters.every(f => !f.val || p[f.key] == f.val))
+    .map(p => p[field])
+  )].filter(Boolean).sort((a,b) => parseFloat(a)-parseFloat(b) || a.localeCompare(b));
+}
+
+function populateSelect(id, options, placeholder) {
+  const el = document.getElementById(id);
+  el.innerHTML = `<option value="">${placeholder}</option>`;
+  options.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o; opt.textContent = o;
+    el.appendChild(opt);
+  });
+}
+
+// Stock In cascading
+function updateSiModels() {
+  const brand = document.getElementById('si-brand').value;
+  const models = getFilteredOptions('รุ่น', [{key:'แบรนด์',val:brand}]);
+  populateSelect('si-model', models, '-- เลือกรุ่น --');
+  populateSelect('si-color', [], '-- เลือกสี --');
+  populateSelect('si-type', [], '-- เลือกประเภท --');
+  populateSelect('si-power', [], '-- เลือกค่าสายตา --');
+  document.getElementById('si-code').value = '';
+}
+function updateSiColors() {
+  const brand = document.getElementById('si-brand').value;
+  const model = document.getElementById('si-model').value;
+  const colors = getFilteredOptions('สี', [{key:'แบรนด์',val:brand},{key:'รุ่น',val:model}]);
+  populateSelect('si-color', colors, '-- เลือกสี --');
+  populateSelect('si-type', [], '-- เลือกประเภท --');
+  populateSelect('si-power', [], '-- เลือกค่าสายตา --');
+}
+function updateSiTypes() {
+  const brand = document.getElementById('si-brand').value;
+  const model = document.getElementById('si-model').value;
+  const color = document.getElementById('si-color').value;
+  const types = getFilteredOptions('ประเภท', [{key:'แบรนด์',val:brand},{key:'รุ่น',val:model},{key:'สี',val:color}]);
+  populateSelect('si-type', types, '-- เลือกประเภท --');
+  populateSelect('si-power', [], '-- เลือกค่าสายตา --');
+}
+function updateSiPowers() {
+  const brand = document.getElementById('si-brand').value;
+  const model = document.getElementById('si-model').value;
+  const color = document.getElementById('si-color').value;
+  const type = document.getElementById('si-type').value;
+  const powers = getFilteredOptions('ค่าสายตา', [{key:'แบรนด์',val:brand},{key:'รุ่น',val:model},{key:'สี',val:color},{key:'ประเภท',val:type}]);
+  populateSelect('si-power', powers, '-- เลือกค่าสายตา --');
+}
+function updateSiCode() {
+  const p = getProduct('si');
+  document.getElementById('si-code').value = p ? p['รหัสสินค้า'] : '';
+}
+
+// Sales cascading
+function updateSaleModels() {
+  const brand = document.getElementById('sale-brand').value;
+  populateSelect('sale-model', getFilteredOptions('รุ่น',[{key:'แบรนด์',val:brand}]), '-- เลือกรุ่น --');
+  populateSelect('sale-color', [], '-- เลือกสี --');
+  populateSelect('sale-type', [], '-- เลือกประเภท --');
+  populateSelect('sale-power', [], '-- เลือกค่าสายตา --');
+  document.getElementById('sale-code').value = '';
+  document.getElementById('sale-cost').value = '';
+}
+function updateSaleColors() {
+  const b=document.getElementById('sale-brand').value, m=document.getElementById('sale-model').value;
+  populateSelect('sale-color', getFilteredOptions('สี',[{key:'แบรนด์',val:b},{key:'รุ่น',val:m}]), '-- เลือกสี --');
+  populateSelect('sale-type', [], '-- เลือกประเภท --');
+  populateSelect('sale-power', [], '-- เลือกค่าสายตา --');
+}
+function updateSaleTypes() {
+  const b=document.getElementById('sale-brand').value, m=document.getElementById('sale-model').value, c=document.getElementById('sale-color').value;
+  populateSelect('sale-type', getFilteredOptions('ประเภท',[{key:'แบรนด์',val:b},{key:'รุ่น',val:m},{key:'สี',val:c}]), '-- เลือกประเภท --');
+  populateSelect('sale-power', [], '-- เลือกค่าสายตา --');
+}
+function updateSalePowers() {
+  const b=document.getElementById('sale-brand').value, m=document.getElementById('sale-model').value, c=document.getElementById('sale-color').value, t=document.getElementById('sale-type').value;
+  populateSelect('sale-power', getFilteredOptions('ค่าสายตา',[{key:'แบรนด์',val:b},{key:'รุ่น',val:m},{key:'สี',val:c},{key:'ประเภท',val:t}]), '-- เลือกค่าสายตา --');
+}
+function updateSaleCode() {
+  const p = getProduct('sale');
+  document.getElementById('sale-code').value = p ? p['รหัสสินค้า'] : '';
+  document.getElementById('sale-cost').value = p ? p['ต้นทุนสินค้า'] : '';
+  calcSale();
+}
+
+// Returns cascading
+function updateRetModels() {
+  const brand = document.getElementById('ret-brand').value;
+  populateSelect('ret-model', getFilteredOptions('รุ่น',[{key:'แบรนด์',val:brand}]), '-- เลือกรุ่น --');
+  populateSelect('ret-color', [], '-- เลือกสี --');
+  populateSelect('ret-type', [], '-- เลือกประเภท --');
+  populateSelect('ret-power', [], '-- เลือกค่าสายตา --');
+}
+function updateRetColors() {
+  const b=document.getElementById('ret-brand').value, m=document.getElementById('ret-model').value;
+  populateSelect('ret-color', getFilteredOptions('สี',[{key:'แบรนด์',val:b},{key:'รุ่น',val:m}]), '-- เลือกสี --');
+  populateSelect('ret-type', [], '-- เลือกประเภท --');
+  populateSelect('ret-power', [], '-- เลือกค่าสายตา --');
+}
+function updateRetTypes() {
+  const b=document.getElementById('ret-brand').value, m=document.getElementById('ret-model').value, c=document.getElementById('ret-color').value;
+  populateSelect('ret-type', getFilteredOptions('ประเภท',[{key:'แบรนด์',val:b},{key:'รุ่น',val:m},{key:'สี',val:c}]), '-- เลือกประเภท --');
+  populateSelect('ret-power', [], '-- เลือกค่าสายตา --');
+}
+function updateRetPowers() {
+  const b=document.getElementById('ret-brand').value, m=document.getElementById('ret-model').value, c=document.getElementById('ret-color').value, t=document.getElementById('ret-type').value;
+  populateSelect('ret-power', getFilteredOptions('ค่าสายตา',[{key:'แบรนด์',val:b},{key:'รุ่น',val:m},{key:'สี',val:c},{key:'ประเภท',val:t}]), '-- เลือกค่าสายตา --');
+}
+function updateRetCode() {
+  const p = getProduct('ret');
+  document.getElementById('ret-code').value = p ? p['รหัสสินค้า'] : '';
+  document.getElementById('ret-cost').value = p ? p['ต้นทุนสินค้า'] : '';
+  calcReturn();
+}
+
+function getProduct(prefix) {
+  return state.products.find(p =>
+    p['แบรนด์'] == document.getElementById(`${prefix}-brand`).value &&
+    p['รุ่น'] == document.getElementById(`${prefix}-model`).value &&
+    p['สี'] == document.getElementById(`${prefix}-color`).value &&
+    p['ประเภท'] == document.getElementById(`${prefix}-type`).value &&
+    p['ค่าสายตา'] == document.getElementById(`${prefix}-power`).value
+  );
+}
+
+// ===== CALC =====
+function calcSale() {
+  const qty = parseFloat(document.getElementById('sale-qty').value) || 0;
+  const price = parseFloat(document.getElementById('sale-price').value) || 0;
+  const fee = parseFloat(document.getElementById('sale-fee').value) || 0;
+  const cost = parseFloat(document.getElementById('sale-cost').value) || 0;
+  const revenue = qty * price;
+  const totalCost = qty * cost;
+  const profit = revenue - totalCost - fee;
+  document.getElementById('sale-revenue-preview').textContent = '฿' + fmt(revenue);
+  document.getElementById('sale-cost-preview').textContent = '฿' + fmt(totalCost);
+  document.getElementById('sale-profit-preview').textContent = '฿' + fmt(profit);
+  document.getElementById('sale-profit-preview').style.color = profit >= 0 ? '#2e7d32' : '#c62828';
+}
+
+function calcReturn() {
+  const qty = parseFloat(document.getElementById('ret-qty').value) || 0;
+  const price = parseFloat(document.getElementById('ret-price').value) || 0;
+  const fee = parseFloat(document.getElementById('ret-fee').value) || 0;
+  const cost = parseFloat(document.getElementById('ret-cost').value) || 0;
+  const revenue = qty * price;
+  const totalCost = qty * cost;
+  const profit = revenue - totalCost - fee;
+  document.getElementById('ret-revenue-preview').textContent = '฿' + fmt(revenue);
+  document.getElementById('ret-cost-preview').textContent = '฿' + fmt(totalCost);
+  document.getElementById('ret-profit-preview').textContent = '฿' + fmt(profit);
+}
+
+// ===== SUBMIT =====
+function formatDateForSheet(dtLocal) {
+  if (!dtLocal) return '';
+  const d = new Date(dtLocal);
+  const thYear = d.getFullYear() + 543;
+  const dd = String(d.getDate()).padStart(2,'0');
+  const mm = String(d.getMonth()+1).padStart(2,'0');
+  const hh = String(d.getHours()).padStart(2,'0');
+  const min = String(d.getMinutes()).padStart(2,'0');
+  const ss = String(d.getSeconds()).padStart(2,'0');
+  return `${dd}/${mm}/${thYear} ${hh}:${min}:${ss}`;
+}
+
+async function submitStockIn() {
+  const fields = ['si-date','si-brand','si-model','si-color','si-type','si-power','si-qty'];
+  if (!validateFields(fields)) return;
+  showLoading(true);
+  const payload = {
+    'วันที่': formatDateForSheet(document.getElementById('si-date').value),
+    'แบรนด์': document.getElementById('si-brand').value,
+    'รุ่น': document.getElementById('si-model').value,
+    'สี': document.getElementById('si-color').value,
+    'ประเภท': document.getElementById('si-type').value,
+    'ค่าสายตา': document.getElementById('si-power').value,
+    'จำนวน': document.getElementById('si-qty').value,
+  };
+  const res = await api('addStockIn', payload);
+  showLoading(false);
+  if (res.success) {
+    showToast('บันทึกรับสินค้าสำเร็จ ✅', 'success');
+    clearForm('si');
+    await loadAll();
+  } else {
+    showToast('เกิดข้อผิดพลาด: ' + (res.error || 'unknown'), 'error');
+  }
+}
+
+async function submitSale() {
+  const fields = ['sale-date','sale-brand','sale-model','sale-color','sale-type','sale-power','sale-qty','sale-price','sale-fee'];
+  if (!validateFields(fields)) return;
+  showLoading(true);
+  const payload = {
+    'วันที่': formatDateForSheet(document.getElementById('sale-date').value),
+    'แบรนด์': document.getElementById('sale-brand').value,
+    'รุ่น': document.getElementById('sale-model').value,
+    'สี': document.getElementById('sale-color').value,
+    'ประเภท': document.getElementById('sale-type').value,
+    'ค่าสายตา': document.getElementById('sale-power').value,
+    'จำนวน': document.getElementById('sale-qty').value,
+    'ราคาขายต่อคู่': document.getElementById('sale-price').value,
+    'ค่าธรรมเนียม': document.getElementById('sale-fee').value,
+  };
+  const res = await api('addSale', payload);
+  showLoading(false);
+  if (res.success) {
+    showToast('บันทึกการขายสำเร็จ ✅', 'success');
+    clearForm('sale');
+    await loadAll();
+  } else {
+    showToast('เกิดข้อผิดพลาด: ' + (res.error || 'unknown'), 'error');
+  }
+}
+
+async function submitReturn() {
+  const fields = ['ret-date','ret-brand','ret-model','ret-color','ret-type','ret-power','ret-qty','ret-price','ret-fee'];
+  if (!validateFields(fields)) return;
+  showLoading(true);
+  const payload = {
+    'วันที่': formatDateForSheet(document.getElementById('ret-date').value),
+    'แบรนด์': document.getElementById('ret-brand').value,
+    'รุ่น': document.getElementById('ret-model').value,
+    'สี': document.getElementById('ret-color').value,
+    'ประเภท': document.getElementById('ret-type').value,
+    'ค่าสายตา': document.getElementById('ret-power').value,
+    'จำนวน': document.getElementById('ret-qty').value,
+    'ราคาขายต่อคู่': document.getElementById('ret-price').value,
+    'ค่าธรรมเนียม': document.getElementById('ret-fee').value,
+  };
+  const res = await api('addReturn', payload);
+  showLoading(false);
+  if (res.success) {
+    showToast('บันทึกคืนสินค้าสำเร็จ ✅', 'success');
+    clearForm('ret');
+    await loadAll();
+  } else {
+    showToast('เกิดข้อผิดพลาด: ' + (res.error || 'unknown'), 'error');
+  }
+}
+
+function validateFields(ids) {
+  for (const id of ids) {
+    const el = document.getElementById(id);
+    if (!el || !el.value) {
+      showToast('กรุณากรอกข้อมูลให้ครบถ้วน', 'error');
+      el && el.focus();
+      return false;
+    }
+  }
+  return true;
+}
+
+// ===== RENDER TABLES =====
+function renderProducts() {
+  const search = (document.getElementById('searchProduct')?.value || '').toLowerCase();
+  const brand = document.getElementById('filterBrand')?.value || '';
+  const filtered = state.products.filter(p =>
+    (!brand || p['แบรนด์'] == brand) &&
+    (!search || Object.values(p).some(v => String(v).toLowerCase().includes(search)))
+  );
+  document.getElementById('productCount').textContent = `${filtered.length} รายการ`;
+  const tbody = document.getElementById('productTable');
+  tbody.innerHTML = filtered.length ? filtered.map((p,i) => `
+    <tr>
+      <td>${i+1}</td>
+      <td><span class="badge badge-gray">${p['รหัสสินค้า']||'-'}</span></td>
+      <td>${p['แบรนด์']||'-'}</td>
+      <td>${p['รุ่น']||'-'}</td>
+      <td>${p['สี']||'-'}</td>
+      <td><span class="badge badge-pink">${p['ประเภท']||'-'}</span></td>
+      <td>${p['ค่าสายตา']||'0.00'}</td>
+      <td>฿${fmt(p['ต้นทุนสินค้า'])}</td>
+    </tr>
+  `).join('') : emptyRow(8);
+}
+
+function filterProducts() { renderProducts(); }
+
+function renderStock() {
+  const search = (document.getElementById('searchStock')?.value || '').toLowerCase();
+  const brand = document.getElementById('filterStockBrand')?.value || '';
+  const filtered = state.stock.filter(p =>
+    (!brand || p['แบรนด์'] == brand) &&
+    (!search || Object.values(p).some(v => String(v).toLowerCase().includes(search)))
+  );
+  const tbody = document.getElementById('stockTable');
+  tbody.innerHTML = filtered.length ? filtered.map((s,i) => {
+    const qty = parseFloat(s['สินค้าคงเหลือ']) || 0;
+    const rowClass = qty === 0 ? 'stock-zero' : qty <= 3 ? 'stock-low' : '';
+    const qtyClass = qty === 0 ? 'stock-value-zero' : qty <= 3 ? 'stock-value-low' : '';
+    return `<tr class="${rowClass}">
+      <td>${i+1}</td>
+      <td><span class="badge badge-gray">${s['รหัสสินค้า']||'-'}</span></td>
+      <td>${s['แบรนด์']||'-'}</td>
+      <td>${s['รุ่น']||'-'}</td>
+      <td>${s['สี']||'-'}</td>
+      <td><span class="badge badge-pink">${s['ประเภท']||'-'}</span></td>
+      <td>${s['ค่าสายตา']||'0.00'}</td>
+      <td class="${qtyClass}">${qty} คู่</td>
+    </tr>`;
+  }).join('') : emptyRow(8);
+}
+
+function filterStock() { renderStock(); }
+
+function renderStockIn() {
+  const search = (document.getElementById('searchSI')?.value || '').toLowerCase();
+  const filtered = state.stockIn.filter(s =>
+    !search || Object.values(s).some(v => String(v).toLowerCase().includes(search))
+  );
+  const tbody = document.getElementById('stockInTable');
+  tbody.innerHTML = filtered.length ? filtered.map((s,i) => `
+    <tr>
+      <td>${s['ลำดับ']||i+1}</td>
+      <td style="white-space:nowrap">${s['วันที่']||'-'}</td>
+      <td><span class="badge badge-gray">${s['รหัสสินค้า']||'-'}</span></td>
+      <td>${s['แบรนด์']||'-'}</td>
+      <td>${s['รุ่น']||'-'}</td>
+      <td>${s['สี']||'-'}</td>
+      <td>${s['ประเภท']||'-'}</td>
+      <td>${s['ค่าสายตา']||'-'}</td>
+      <td><strong>${s['จำนวน']||0}</strong></td>
+      <td><button class="btn btn-danger btn-sm" onclick="confirmDelete('deleteStockIn',${s._rowIndex})">ลบ</button></td>
+    </tr>
+  `).join('') : emptyRow(10);
+}
+
+function filterSI() { renderStockIn(); }
+
+function renderSalesTable() {
+  const search = (document.getElementById('searchSales')?.value || '').toLowerCase();
+  const filtered = state.sales.filter(s =>
+    !search || Object.values(s).some(v => String(v).toLowerCase().includes(search))
+  );
+  const tbody = document.getElementById('salesTable');
+  tbody.innerHTML = filtered.length ? filtered.map((s,i) => {
+    const profit = parseFloat(s['กำไรขั้นต้น']) || 0;
+    return `<tr>
+      <td>${s['ลำดับ']||i+1}</td>
+      <td style="white-space:nowrap">${s['วันที่']||'-'}</td>
+      <td><span class="badge badge-gray">${s['รหัสสินค้า']||'-'}</span></td>
+      <td>${s['แบรนด์']||'-'}</td>
+      <td>${s['รุ่น']||'-'}</td>
+      <td>${s['สี']||'-'}</td>
+      <td>${s['จำนวน']||0}</td>
+      <td>฿${fmt(s['ราคาขายต่อคู่'])}</td>
+      <td>฿${fmt(s['รายรับ'])}</td>
+      <td>฿${fmt(s['ต้นทุน'])}</td>
+      <td>฿${fmt(s['ค่าธรรมเนียม'])}</td>
+      <td style="color:${profit>=0?'#2e7d32':'#c62828'};font-weight:700;">฿${fmt(profit)}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="confirmDelete('deleteSale',${s._rowIndex})">ลบ</button></td>
+    </tr>`;
+  }).join('') : emptyRow(13);
+}
+
+function filterSalesTable() { renderSalesTable(); }
+
+function renderReturnsTable() {
+  const tbody = document.getElementById('returnsTable');
+  tbody.innerHTML = state.returns.length ? state.returns.map((r,i) => `
+    <tr>
+      <td>${r['ลำดับ']||i+1}</td>
+      <td style="white-space:nowrap">${r['วันที่']||'-'}</td>
+      <td><span class="badge badge-gray">${r['รหัสสินค้า']||'-'}</span></td>
+      <td>${r['แบรนด์']||'-'}</td>
+      <td>${r['รุ่น']||'-'}</td>
+      <td>${r['จำนวน']||0}</td>
+      <td style="color:#c62828;">฿${fmt(r['รายรับคืน'])}</td>
+      <td>฿${fmt(r['ต้นทุนคืน'])}</td>
+      <td style="color:#c62828;font-weight:700;">฿${fmt(r['กำไรขั้นต้นคืน'])}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="confirmDelete('deleteReturn',${r._rowIndex})">ลบ</button></td>
+    </tr>
+  `).join('') : emptyRow(10);
+}
+
+// ===== DASHBOARD =====
+function parseDate(str) {
+  if (!str) return null;
+  try {
+    // format: DD/MM/YYYY HH:MM:SS (Thai year)
+    const parts = String(str).trim().split(/[\s,]+/);
+    const datePart = parts[0].split('/');
+    if (datePart.length < 3) return null;
+    const day = parseInt(datePart[0]);
+    const month = parseInt(datePart[1]) - 1;
+    const thYear = parseInt(datePart[2]);
+    const adYear = thYear > 2500 ? thYear - 543 : thYear;
+    return new Date(adYear, month, day);
+  } catch(e) { return null; }
+}
+
+function getFilteredSales() {
+  const year = document.getElementById('filterYear').value;
+  const month = document.getElementById('filterMonth').value;
+  return state.sales.filter(s => {
+    const d = parseDate(s['วันที่']);
+    if (!d) return false;
+    if (year !== 'all' && d.getFullYear() != year) return false;
+    if (month !== 'all' && (d.getMonth()+1) != month) return false;
+    return true;
+  });
+}
+
+function getFilteredReturns() {
+  const year = document.getElementById('filterYear').value;
+  const month = document.getElementById('filterMonth').value;
+  return state.returns.filter(r => {
+    const d = parseDate(r['วันที่']);
+    if (!d) return false;
+    if (year !== 'all' && d.getFullYear() != year) return false;
+    if (month !== 'all' && (d.getMonth()+1) != month) return false;
+    return true;
+  });
+}
+
+function renderDashboard() {
+  const sales = getFilteredSales();
+  const returns = getFilteredReturns();
+
+  const totalRevenue = sales.reduce((s,r) => s + (parseFloat(r['รายรับ'])||0), 0);
+  const totalCost = sales.reduce((s,r) => s + (parseFloat(r['ต้นทุน'])||0), 0);
+  const totalFee = sales.reduce((s,r) => s + (parseFloat(r['ค่าธรรมเนียม'])||0), 0);
+  const totalProfit = sales.reduce((s,r) => s + (parseFloat(r['กำไรขั้นต้น'])||0), 0);
+
+  const returnProfit = returns.reduce((s,r) => s + (parseFloat(r['กำไรขั้นต้นคืน'])||0), 0);
+  const netProfit = totalProfit - returnProfit;
+  const margin = totalRevenue > 0 ? ((netProfit / totalRevenue) * 100).toFixed(1) : 0;
+
+  document.getElementById('dash-profit').textContent = '฿' + fmt(netProfit);
+  document.getElementById('dash-profit-sub').textContent = `อัตรากำไร ${margin}%`;
+  document.getElementById('dash-revenue').textContent = '฿' + fmt(totalRevenue);
+  document.getElementById('dash-revenue-sub').textContent = `${sales.length} รายการ`;
+  document.getElementById('dash-cost').textContent = '฿' + fmt(totalCost + totalFee);
+  document.getElementById('dash-cost-sub').textContent = `ต้นทุน + ค่าธรรมเนียม`;
+  document.getElementById('dash-orders').textContent = sales.length;
+  document.getElementById('dash-orders-sub').textContent = `ยอดรวม`;
+
+  document.getElementById('dash-return-count').textContent = returns.length + ' ครั้ง';
+  document.getElementById('dash-return-profit').textContent = '฿' + fmt(returnProfit);
+  document.getElementById('dash-margin').textContent = margin + '%';
+
+  renderProfitChart(sales);
+  renderTop5Chart(sales);
+  renderLowStock();
+}
+
+function renderProfitChart(sales) {
+  const monthMap = {};
+  const monthNames = ['ม.ค.','ก.พ.','มี.ค.','เม.ย.','พ.ค.','มิ.ย.','ก.ค.','ส.ค.','ก.ย.','ต.ค.','พ.ย.','ธ.ค.'];
+  sales.forEach(s => {
+    const d = parseDate(s['วันที่']);
+    if (!d) return;
+    const key = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`;
+    if (!monthMap[key]) monthMap[key] = { label: monthNames[d.getMonth()], profit: 0 };
+    monthMap[key].profit += parseFloat(s['กำไรขั้นต้น']) || 0;
+  });
+  const sorted = Object.entries(monthMap).sort(([a],[b]) => a.localeCompare(b));
+  const labels = sorted.map(([,v]) => v.label);
+  const data = sorted.map(([,v]) => v.profit);
+
+  if (charts.profit) charts.profit.destroy();
+  const ctx = document.getElementById('chartProfit').getContext('2d');
+  charts.profit = new Chart(ctx, {
+    type: 'bar',
+    data: {
+      labels,
+      datasets: [{
+        label: 'กำไรขั้นต้น',
+        data,
+        backgroundColor: 'rgba(244,167,185,0.7)',
+        borderColor: '#e8929f',
+        borderWidth: 2,
+        borderRadius: 8,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, ticks: { callback: v => '฿'+fmt(v) } }
+      }
+    }
+  });
+}
+
+function renderTop5Chart(sales) {
+  const productMap = {};
+  sales.forEach(s => {
+    const key = `${s['แบรนด์']} ${s['รุ่น']} ${s['สี']}`;
+    if (!productMap[key]) productMap[key] = 0;
+    productMap[key] += parseFloat(s['จำนวน']) || 0;
+  });
+  const top5 = Object.entries(productMap).sort(([,a],[,b]) => b-a).slice(0,5);
+
+  if (charts.top5) charts.top5.destroy();
+  const ctx = document.getElementById('chartTop5').getContext('2d');
+  charts.top5 = new Chart(ctx, {
+    type: 'doughnut',
+    data: {
+      labels: top5.map(([k]) => k.length > 18 ? k.slice(0,18)+'…' : k),
+      datasets: [{
+        data: top5.map(([,v]) => v),
+        backgroundColor: ['#f4a7b9','#fce4ec','#e8929f','#f8d7e3','#fad4e0'],
+        borderWidth: 0,
+      }]
+    },
+    options: {
+      responsive: true,
+      plugins: {
+        legend: { position: 'bottom', labels: { font: { size: 11 }, padding: 8 } }
+      }
+    }
+  });
+}
+
+function renderLowStock() {
+  const low = state.stock.filter(s => (parseFloat(s['สินค้าคงเหลือ'])||0) <= 3);
+  const el = document.getElementById('dash-low-stock');
+  if (!low.length) {
+    el.innerHTML = '<div class="empty-state"><div class="empty-state-icon">✅</div><p>สต็อกปกติทุกชิ้น</p></div>';
+    return;
+  }
+  el.innerHTML = low.map(s => {
+    const qty = parseFloat(s['สินค้าคงเหลือ'])||0;
+    return `<div style="display:flex;justify-content:space-between;align-items:center;padding:8px 0;border-bottom:1px solid var(--gray-100);">
+      <div>
+        <div style="font-size:13px;font-weight:600;">${s['แบรนด์']} ${s['รุ่น']}</div>
+        <div style="font-size:11px;color:var(--gray-600);">${s['สี']} · ${s['ค่าสายตา']}</div>
+      </div>
+      <span style="padding:4px 12px;border-radius:50px;font-size:12px;font-weight:700;background:${qty===0?'#ffebee':'#fff3e0'};color:${qty===0?'#c62828':'#e65100'};">${qty} คู่</span>
+    </div>`;
+  }).join('');
+}
+
+// ===== DELETE =====
+let pendingDelete = null;
+
+function confirmDelete(action, rowIndex) {
+  pendingDelete = { action, rowIndex };
+  document.getElementById('confirmModal').classList.add('show');
+  document.getElementById('confirmBtn').onclick = executeDelete;
+}
+
+async function executeDelete() {
+  closeModal();
+  if (!pendingDelete) return;
+  showLoading(true);
+  const res = await apiDelete(pendingDelete.action, pendingDelete.rowIndex);
+  showLoading(false);
+  if (res.success) {
+    showToast('ลบรายการสำเร็จ', 'success');
+    await loadAll();
+  } else {
+    showToast('เกิดข้อผิดพลาด', 'error');
+  }
+  pendingDelete = null;
+}
+
+function closeModal() { document.getElementById('confirmModal').classList.remove('show'); }
+
+// ===== UTILS =====
+function fmt(n) {
+  return (parseFloat(n)||0).toLocaleString('th-TH', { minimumFractionDigits: 0, maximumFractionDigits: 2 });
+}
+
+function emptyRow(cols) {
+  return `<tr><td colspan="${cols}" style="text-align:center;padding:32px;color:var(--gray-400);">ไม่มีข้อมูล</td></tr>`;
+}
+
+function clearForm(prefix) {
+  const ids = document.querySelectorAll(`[id^="${prefix}-"]`);
+  ids.forEach(el => {
+    if (el.tagName === 'SELECT') { el.selectedIndex = 0; }
+    else if (!el.hasAttribute('readonly') && el.id !== `${prefix}-date`) { el.value = ''; }
+  });
+  if (prefix === 'sale') {
+    document.getElementById('sale-revenue-preview').textContent = '฿0';
+    document.getElementById('sale-cost-preview').textContent = '฿0';
+    document.getElementById('sale-profit-preview').textContent = '฿0';
+  }
+  if (prefix === 'ret') {
+    document.getElementById('ret-revenue-preview').textContent = '฿0';
+    document.getElementById('ret-cost-preview').textContent = '฿0';
+    document.getElementById('ret-profit-preview').textContent = '฿0';
+  }
+}
+
+function showLoading(show) {
+  document.getElementById('loadingOverlay').classList.toggle('show', show);
+}
+
+function showToast(msg, type = '') {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show ' + type;
+  setTimeout(() => t.classList.remove('show'), 3500);
+}
+</script>
+</body>
+</html>
